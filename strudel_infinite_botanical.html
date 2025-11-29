@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Orbitron:wght@400;500;700&display=swap');
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+body {
+  font-family: 'Space Mono', monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+
+#mainWrapper {
+  display: flex;
+  align-items: stretch;
+  gap: 15px;
+  width: 100%;
+  max-width: 1900px;
+  height: 96vh;
+  max-height: 750px;
+}
+
+/* Strudel Container */
+#glassContainer {
+  background: rgba(128, 128, 128, 0.15);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  width: 550px;
+  flex-shrink: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+#codeContainer {
+  height: calc(100% - 80px);
+  overflow: hidden;
+  padding: 50px 8px 8px 8px;
+}
+#codeInner { font-size: 10px; line-height: 1.25; color: #7dd3fc; }
+.line { padding: 1px 6px; white-space: pre; }
+.cmt { color: #4a5568; }
+
+#bigPC {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 70px;
+  display: flex;
+  align-items: flex-end;
+  padding: 6px 3px;
+  gap: 1px;
+  overflow: hidden;
+}
+#bigPC .bar { background: #7dd3fc; width: 3px; flex-shrink: 0; }
+
+/* Botanical Genesis System */
+#botanicalSystem {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  border: 1px solid rgba(50, 180, 170, 0.25);
+  border-radius: 10px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Genome Analysis Panel */
+#genomePanel {
+  height: 110px;
+  background: linear-gradient(180deg, rgba(8, 20, 25, 0.98) 0%, rgba(4, 12, 16, 0.95) 100%);
+  border-bottom: 1px solid rgba(50, 180, 170, 0.2);
+  padding: 8px 12px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr) 200px;
+  gap: 8px;
+}
+
+.genome-metric {
+  display: flex;
+  flex-direction: column;
+  background: rgba(20, 50, 60, 0.3);
+  border: 1px solid rgba(50, 180, 170, 0.15);
+  border-radius: 4px;
+  padding: 6px 8px;
+}
+
+.metric-label {
+  font-size: 7px;
+  color: rgba(100, 200, 190, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+}
+
+.metric-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 16px;
+  font-weight: 500;
+  color: rgba(120, 230, 220, 0.95);
+  margin-top: 2px;
+}
+
+.metric-bar {
+  height: 3px;
+  background: rgba(30, 70, 80, 0.5);
+  border-radius: 1.5px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.metric-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #1a6060, #40c0b0);
+  border-radius: 1.5px;
+  transition: width 0.15s ease-out;
+}
+
+#genomeInfo {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-left: 1px solid rgba(50, 180, 170, 0.15);
+  padding-left: 12px;
+}
+
+#genomeHash {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  color: rgba(180, 140, 220, 0.85);
+  letter-spacing: 0.5px;
+  word-break: break-all;
+  line-height: 1.3;
+}
+
+#speciesCode {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  color: rgba(100, 220, 200, 0.9);
+  letter-spacing: 1px;
+}
+
+#parameterGrid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 2px;
+  margin-top: 6px;
+}
+
+.param-cell {
+  height: 8px;
+  background: rgba(50, 150, 150, 0.3);
+  border-radius: 1px;
+}
+
+/* Main Canvas */
+#flowerCanvas {
+  flex: 1;
+  background: #000;
+}
+
+/* Analysis Overlay */
+#analysisOverlay {
+  position: absolute;
+  top: 120px;
+  left: 10px;
+  width: 180px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+
+.overlay-section {
+  margin-bottom: 8px;
+}
+
+.overlay-label {
+  font-size: 7px;
+  color: rgba(100, 180, 170, 0.5);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 3px;
+}
+
+.overlay-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.overlay-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.overlay-bar-label {
+  font-size: 6px;
+  color: rgba(100, 180, 170, 0.4);
+  width: 20px;
+  text-align: right;
+}
+
+.overlay-bar {
+  flex: 1;
+  height: 4px;
+  background: rgba(30, 60, 70, 0.4);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.overlay-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #206060, #40b0a0);
+  transition: width 0.1s;
+}
+
+/* Bottom Status */
+#statusBar {
+  height: 30px;
+  background: rgba(8, 18, 22, 0.95);
+  border-top: 1px solid rgba(50, 180, 170, 0.15);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 15px;
+}
+
+.status-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.status-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #40b0a0;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1); }
+}
+
+.status-label {
+  font-size: 8px;
+  color: rgba(100, 170, 165, 0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.status-value {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  color: rgba(140, 220, 210, 0.9);
+}
+
+#historyWave {
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: flex-end;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.wave-bar {
+  width: 2px;
+  background: rgba(70, 180, 170, 0.5);
+  transition: height 0.08s;
+}
+</style>
+</head>
+<body>
+
+<div id="mainWrapper">
+  <div id="glassContainer">
+    <div id="codeContainer"><div id="codeInner"></div></div>
+    <div id="bigPC"></div>
+  </div>
+  
+  <div id="botanicalSystem">
+    <div id="genomePanel">
+      <div class="genome-metric">
+        <div class="metric-label">Velocity</div>
+        <div class="metric-value" id="mVelocity">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fVelocity"></div></div>
+      </div>
+      <div class="genome-metric">
+        <div class="metric-label">Entropy</div>
+        <div class="metric-value" id="mEntropy">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fEntropy"></div></div>
+      </div>
+      <div class="genome-metric">
+        <div class="metric-label">Variance</div>
+        <div class="metric-value" id="mVariance">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fVariance"></div></div>
+      </div>
+      <div class="genome-metric">
+        <div class="metric-label">Rhythm</div>
+        <div class="metric-value" id="mRhythm">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fRhythm"></div></div>
+      </div>
+      <div class="genome-metric">
+        <div class="metric-label">Complexity</div>
+        <div class="metric-value" id="mComplexity">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fComplexity"></div></div>
+      </div>
+      <div class="genome-metric">
+        <div class="metric-label">Resonance</div>
+        <div class="metric-value" id="mResonance">0.00</div>
+        <div class="metric-bar"><div class="metric-fill" id="fResonance"></div></div>
+      </div>
+      <div id="genomeInfo">
+        <div>
+          <div class="metric-label">Genome Signature</div>
+          <div id="genomeHash">0x0000000000000000000000</div>
+        </div>
+        <div>
+          <div class="metric-label">Specimen</div>
+          <div id="speciesCode">GEN-000000</div>
+        </div>
+        <div id="parameterGrid"></div>
+      </div>
+    </div>
+    
+    <canvas id="flowerCanvas"></canvas>
+    
+    <div id="analysisOverlay">
+      <div class="overlay-section">
+        <div class="overlay-label">Morphology Genes</div>
+        <div class="overlay-bars" id="morphBars"></div>
+      </div>
+      <div class="overlay-section">
+        <div class="overlay-label">Structure Genes</div>
+        <div class="overlay-bars" id="structBars"></div>
+      </div>
+      <div class="overlay-section">
+        <div class="overlay-label">Aesthetic Genes</div>
+        <div class="overlay-bars" id="aestheticBars"></div>
+      </div>
+    </div>
+    
+    <div id="statusBar">
+      <div class="status-item">
+        <div class="status-dot"></div>
+        <span class="status-label">Genesis</span>
+        <span class="status-value" id="statusGen">ACTIVE</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Elements</span>
+        <span class="status-value" id="statusElements">0</span>
+      </div>
+      <div class="status-item">
+        <span class="status-label">Vertices</span>
+        <span class="status-value" id="statusVertices">0</span>
+      </div>
+      <div id="historyWave"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// STRUDEL CODE DISPLAY
+// ============================================
+const codeLines = [
+  '// strudel session', 'samples({ k: "808/kick.wav" })', '',
+  'setcps(140/60/4)', '',
+  'stack([',
+  '  s("kick").struct("x...x..."),',
+  '  s("hh*8").gain(0.4),',
+  '  note("c3 e3 g3").sound("sine")',
+  '    .lpf(slider(800,200,4000))',
+  '])', '.hush()'
+];
+
+document.getElementById('codeInner').innerHTML = codeLines.map(line => 
+  `<div class="line${line.startsWith('//') ? ' cmt' : ''}">${line || ' '}</div>`
+).join('');
+
+const bigPC = document.getElementById('bigPC');
+const pcBars = [];
+for (let i = 0; i < 140; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.style.height = '8px';
+  bigPC.appendChild(bar);
+  pcBars.push(bar);
+}
+
+const waveContainer = document.getElementById('historyWave');
+const waveBars = [];
+for (let i = 0; i < 100; i++) {
+  const bar = document.createElement('div');
+  bar.className = 'wave-bar';
+  bar.style.height = '3px';
+  waveContainer.appendChild(bar);
+  waveBars.push(bar);
+}
+
+// Create parameter grid
+const paramGrid = document.getElementById('parameterGrid');
+for (let i = 0; i < 18; i++) {
+  const cell = document.createElement('div');
+  cell.className = 'param-cell';
+  cell.id = 'paramCell' + i;
+  paramGrid.appendChild(cell);
+}
+
+// Create overlay bars
+function createOverlayBars(containerId, labels) {
+  const container = document.getElementById(containerId);
+  labels.forEach((label, i) => {
+    const row = document.createElement('div');
+    row.className = 'overlay-bar-row';
+    row.innerHTML = `
+      <span class="overlay-bar-label">${label}</span>
+      <div class="overlay-bar"><div class="overlay-bar-fill" id="${containerId}${i}"></div></div>
+    `;
+    container.appendChild(row);
+  });
+}
+
+createOverlayBars('morphBars', ['P1', 'P2', 'P3', 'P4', 'P5', 'P6']);
+createOverlayBars('structBars', ['S1', 'S2', 'S3', 'S4', 'S5', 'S6']);
+createOverlayBars('aestheticBars', ['A1', 'A2', 'A3', 'A4', 'A5', 'A6']);
+
+// ============================================
+// INFINITE GENERATIVE BOTANICAL SYSTEM
+// ============================================
+
+const canvas = document.getElementById('flowerCanvas');
+const ctx = canvas.getContext('2d');
+
+let W, H, CX, CY;
+
+function setupCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  W = rect.width;
+  H = rect.height;
+  CX = W / 2;
+  CY = H / 2;
+  canvas.width = W * dpr;
+  canvas.height = H * dpr;
+  ctx.scale(dpr, dpr);
+}
+setupCanvas();
+window.addEventListener('resize', setupCanvas);
+
+// ========================================
+// 18 INDEPENDENT MORPHOLOGICAL PARAMETERS
+// ========================================
+// Each parameter is computed from DIFFERENT aspects of the interaction history
+// This creates truly infinite variation
+
+const genome = {
+  // === MORPHOLOGY GENES (Structure) ===
+  petalLayers: 0.5,        // 1: How many concentric layers of petals (1-5)
+  petalCount: 0.5,         // 2: Petals per layer (3-15)
+  petalLength: 0.5,        // 3: How long petals extend
+  petalWidth: 0.5,         // 4: Width/thinness of petals
+  petalCurvature: 0.5,     // 5: How curved/straight petals are
+  petalTaper: 0.5,         // 6: How pointed vs rounded tips are
+  
+  // === STRUCTURE GENES (Arrangement) ===
+  symmetry: 0.5,           // 7: Radial symmetry vs asymmetry
+  layerOffset: 0.5,        // 8: Rotation offset between layers
+  spiralTwist: 0.5,        // 9: Fibonacci spiral influence
+  depthVariation: 0.5,     // 10: Z-depth variation (overlapping)
+  centerSize: 0.5,         // 11: Size of central structure
+  stamenDensity: 0.5,      // 12: Number/presence of stamens
+  
+  // === AESTHETIC GENES (Appearance) ===
+  primaryHue: 0.5,         // 13: Main color hue
+  hueVariation: 0.5,       // 14: Color variation across flower
+  saturation: 0.5,         // 15: Color saturation
+  translucency: 0.5,       // 16: Opacity/glass-like quality
+  veinDensity: 0.5,        // 17: Fine detail line density
+  glowIntensity: 0.5       // 18: Bioluminescent glow amount
+};
+
+// Analysis metrics
+const metrics = {
+  velocity: 0,
+  entropy: 0,
+  variance: 0,
+  rhythm: 0,
+  complexity: 0,
+  resonance: 0
+};
+
+// State
+const state = {
+  value: 0.5,
+  targetValue: 0.5,
+  velocity: 0,
+  acceleration: 0,
+  
+  history: [],
+  velocityHistory: [],
+  accelerationHistory: [],
+  maxHistory: 400,
+  
+  time: 0,
+  hash: '0x0000000000000000000000',
+  speciesCode: 'GEN-000000',
+  
+  elementCount: 0,
+  vertexCount: 0,
+  
+  particles: [],
+  trails: []
+};
+
+// ========================================
+// GENOME COMPUTATION FROM INTERACTION
+// ========================================
+
+function computeGenome() {
+  const h = state.history;
+  if (h.length < 10) return;
+  
+  const n = h.length;
+  
+  // === STATISTICAL ANALYSIS ===
+  
+  // Basic stats
+  let sum = 0, sqSum = 0;
+  for (let i = 0; i < n; i++) {
+    sum += h[i];
+    sqSum += h[i] * h[i];
+  }
+  const mean = sum / n;
+  const variance = Math.max(0, (sqSum / n) - (mean * mean));
+  const stdDev = Math.sqrt(variance);
+  
+  // Movement analysis
+  let totalDist = 0;
+  let dirChanges = 0;
+  let lastDir = 0;
+  let upMoves = 0, downMoves = 0;
+  let crossings = 0;
+  let peaks = 0, valleys = 0;
+  let maxStreak = 0, currentStreak = 0, lastStreakDir = 0;
+  
+  for (let i = 1; i < n; i++) {
+    const diff = h[i] - h[i-1];
+    const absDiff = Math.abs(diff);
+    totalDist += absDiff;
+    
+    if (diff > 0.01) upMoves++;
+    if (diff < -0.01) downMoves++;
+    
+    const dir = diff > 0.015 ? 1 : (diff < -0.015 ? -1 : 0);
+    
+    if (dir !== 0) {
+      if (dir === lastStreakDir) {
+        currentStreak++;
+        maxStreak = Math.max(maxStreak, currentStreak);
+      } else {
+        currentStreak = 1;
+        lastStreakDir = dir;
+      }
+    }
+    
+    if (dir !== 0 && dir !== lastDir && lastDir !== 0) {
+      dirChanges++;
+      if (dir < 0 && lastDir > 0) peaks++;
+      if (dir > 0 && lastDir < 0) valleys++;
+    }
+    if (dir !== 0) lastDir = dir;
+    
+    if ((h[i-1] < 0.5 && h[i] >= 0.5) || (h[i-1] > 0.5 && h[i] <= 0.5)) crossings++;
+  }
+  
+  // Zone analysis
+  let lowTime = 0, midTime = 0, highTime = 0;
+  for (let i = 0; i < n; i++) {
+    if (h[i] < 0.33) lowTime++;
+    else if (h[i] < 0.66) midTime++;
+    else highTime++;
+  }
+  const zoneBias = (highTime - lowTime) / n;
+  const zoneBalance = Math.min(lowTime, midTime, highTime) / (n / 3);
+  
+  // Velocity analysis
+  const velH = state.velocityHistory;
+  let avgVel = 0, maxVel = 0, velVariance = 0;
+  if (velH.length > 0) {
+    let velSum = 0, velSqSum = 0;
+    for (let i = 0; i < velH.length; i++) {
+      const av = Math.abs(velH[i]);
+      velSum += av;
+      velSqSum += av * av;
+      maxVel = Math.max(maxVel, av);
+    }
+    avgVel = velSum / velH.length;
+    velVariance = (velSqSum / velH.length) - (avgVel * avgVel);
+  }
+  
+  // Acceleration analysis (jerkiness)
+  const accH = state.accelerationHistory;
+  let avgAcc = 0, jerkiness = 0;
+  if (accH.length > 0) {
+    let accSum = 0;
+    for (let i = 0; i < accH.length; i++) {
+      accSum += Math.abs(accH[i]);
+    }
+    avgAcc = accSum / accH.length;
+    jerkiness = avgAcc;
+  }
+  
+  // Periodicity (look for repeating patterns)
+  let periodicity = 0;
+  for (let period = 8; period < Math.min(60, n / 3); period++) {
+    let match = 0;
+    let count = 0;
+    for (let i = 0; i < n - period; i++) {
+      match += 1 - Math.abs(h[i] - h[i + period]);
+      count++;
+    }
+    if (count > 0) {
+      periodicity = Math.max(periodicity, match / count);
+    }
+  }
+  
+  // Recent vs old behavior
+  const recentN = Math.min(50, Math.floor(n / 2));
+  let recentMean = 0, oldMean = 0;
+  for (let i = n - recentN; i < n; i++) recentMean += h[i];
+  for (let i = 0; i < recentN; i++) oldMean += h[i];
+  recentMean /= recentN;
+  oldMean /= recentN;
+  const trendShift = recentMean - oldMean;
+  
+  // Unique pattern hash components
+  const hashComponents = [
+    totalDist * 1000,
+    dirChanges * 17,
+    peaks * 31 + valleys * 37,
+    crossings * 41,
+    Math.floor(mean * 1000),
+    Math.floor(stdDev * 1000),
+    Math.floor(periodicity * 100),
+    Math.floor(avgVel * 100),
+    Math.floor(zoneBias * 100 + 50)
+  ];
+  
+  // === MAP TO 18 GENOME PARAMETERS ===
+  // Each uses DIFFERENT combinations of the analysis
+  
+  // MORPHOLOGY GENES
+  genome.petalLayers = clamp(0.2 + dirChanges * 0.015 + variance * 2);
+  genome.petalCount = clamp(0.25 + crossings * 0.03 + peaks * 0.02 + valleys * 0.02);
+  genome.petalLength = clamp(0.3 + totalDist * 0.15 + maxVel * 0.1);
+  genome.petalWidth = clamp(0.6 - avgVel * 0.3 + zoneBalance * 0.3);
+  genome.petalCurvature = clamp(0.3 + jerkiness * 0.5 + periodicity * 0.4);
+  genome.petalTaper = clamp(0.4 + stdDev * 2 + Math.abs(trendShift) * 2);
+  
+  // STRUCTURE GENES
+  genome.symmetry = clamp(0.7 - dirChanges * 0.01 + periodicity * 0.3);
+  genome.layerOffset = clamp(0.2 + (upMoves - downMoves) / n * 2 + 0.5);
+  genome.spiralTwist = clamp(maxStreak * 0.02 + Math.abs(zoneBias) * 0.5);
+  genome.depthVariation = clamp(0.3 + velVariance * 0.5 + jerkiness * 0.3);
+  genome.centerSize = clamp(0.5 - totalDist * 0.1 + zoneBalance * 0.4);
+  genome.stamenDensity = clamp(peaks * 0.04 + valleys * 0.04 + crossings * 0.02);
+  
+  // AESTHETIC GENES  
+  genome.primaryHue = clamp(mean * 0.6 + zoneBias * 0.2 + 0.2);
+  genome.hueVariation = clamp(0.2 + stdDev * 3 + dirChanges * 0.005);
+  genome.saturation = clamp(0.4 + variance * 2 + avgVel * 0.2);
+  genome.translucency = clamp(0.3 + zoneBalance * 0.4 + periodicity * 0.3);
+  genome.veinDensity = clamp(0.2 + dirChanges * 0.01 + totalDist * 0.05);
+  genome.glowIntensity = clamp(0.2 + avgVel * 0.4 + maxVel * 0.2);
+  
+  // === COMPUTE METRICS ===
+  metrics.velocity = clamp(avgVel * 2);
+  metrics.entropy = clamp(totalDist * 0.2 + dirChanges * 0.02);
+  metrics.variance = clamp(stdDev * 4);
+  metrics.rhythm = clamp(periodicity);
+  metrics.complexity = clamp(dirChanges * 0.015 + crossings * 0.03 + peaks * 0.02 + valleys * 0.02);
+  metrics.resonance = clamp((peaks + valleys) * 0.03 + Math.abs(zoneBias) * 0.5);
+  
+  // === GENERATE UNIQUE HASH ===
+  let hash = 0;
+  for (let i = 0; i < hashComponents.length; i++) {
+    hash = ((hash << 5) - hash + Math.floor(hashComponents[i])) | 0;
+  }
+  // Add genome influence
+  const genomeKeys = Object.keys(genome);
+  for (let i = 0; i < genomeKeys.length; i++) {
+    hash = ((hash << 3) + hash + Math.floor(genome[genomeKeys[i]] * 255)) | 0;
+  }
+  
+  state.hash = '0x' + Math.abs(hash).toString(16).padStart(22, '0').toUpperCase().slice(0, 22);
+  state.speciesCode = 'GEN-' + Math.abs(hash % 1000000).toString().padStart(6, '0');
+}
+
+function clamp(v) {
+  return Math.max(0, Math.min(1, v));
+}
+
+// ========================================
+// RENDERING SYSTEM
+// ========================================
+
+function hsl(h, s, l, a = 1) {
+  return `hsla(${h * 360}, ${s * 100}%, ${l * 100}%, ${a})`;
+}
+
+// Seeded random for deterministic variation
+function seeded(seed) {
+  const x = Math.sin(seed * 9999.9) * 10000;
+  return x - Math.floor(x);
+}
+
+// Draw a single petal with all its detail
+function drawPetal(x, y, angle, length, width, g, layerIdx, petalIdx, totalPetals) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  
+  const seed = layerIdx * 100 + petalIdx;
+  const t = state.time * 0.001;
+  const vel = Math.abs(state.velocity);
+  
+  // Compute petal-specific variations from genome
+  const lengthVar = 0.85 + seeded(seed) * 0.3 * (1 - g.symmetry * 0.5);
+  const widthVar = 0.85 + seeded(seed + 50) * 0.3 * (1 - g.symmetry * 0.5);
+  const curveVar = (seeded(seed + 100) - 0.5) * g.petalCurvature;
+  
+  const len = length * lengthVar * (1 + vel * 0.1);
+  const wid = width * widthVar;
+  const curve = (0.3 + g.petalCurvature * 0.7 + curveVar) * wid;
+  const taper = g.petalTaper;
+  
+  // Animation
+  const breathe = 1 + Math.sin(t * 2 + seed * 0.1) * 0.02;
+  const sway = Math.sin(t * 1.5 + seed * 0.2) * 0.03 * vel;
+  
+  ctx.rotate(sway);
+  
+  // Build petal path
+  ctx.beginPath();
+  
+  const segments = 24;
+  const topPoints = [];
+  const botPoints = [];
+  
+  for (let i = 0; i <= segments; i++) {
+    const st = i / segments;
+    const px = st * len * breathe;
+    
+    // Width profile - how wide at each point along length
+    // taper affects how pointed the tip is
+    const widthProfile = Math.sin(st * Math.PI) * Math.pow(1 - st, taper * 0.5);
+    const baseWidth = wid * widthProfile;
+    
+    // Add organic variation
+    const noise = seeded(seed + i * 7) * 0.15 * (1 - g.symmetry) * baseWidth;
+    
+    // Curvature
+    const curveFactor = Math.sin(st * Math.PI) * curve;
+    
+    topPoints.push({ x: px, y: -baseWidth - noise + curveFactor });
+    botPoints.push({ x: px, y: baseWidth + noise + curveFactor });
+  }
+  
+  // Draw outline
+  ctx.moveTo(0, 0);
+  topPoints.forEach(p => ctx.lineTo(p.x, p.y));
+  for (let i = botPoints.length - 1; i >= 0; i--) {
+    ctx.lineTo(botPoints[i].x, botPoints[i].y);
+  }
+  ctx.closePath();
+  
+  // Color computation
+  const baseHue = g.primaryHue + (petalIdx / totalPetals) * g.hueVariation * 0.3;
+  const hue = (baseHue + layerIdx * 0.05) % 1;
+  const sat = 0.3 + g.saturation * 0.5;
+  const light = 0.25 + layerIdx * 0.08 + g.translucency * 0.15;
+  const alpha = (0.15 + g.translucency * 0.35) * (1 - layerIdx * 0.15);
+  
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, 0, len, 0);
+  grad.addColorStop(0, hsl(hue, sat, light + 0.15, alpha * 1.3));
+  grad.addColorStop(0.3, hsl(hue, sat, light, alpha));
+  grad.addColorStop(0.7, hsl(hue, sat * 0.8, light - 0.05, alpha * 0.7));
+  grad.addColorStop(1, hsl(hue, sat * 0.6, light - 0.1, alpha * 0.3));
+  
+  ctx.fillStyle = grad;
+  ctx.fill();
+  
+  // Edge glow
+  ctx.strokeStyle = hsl(hue + 0.05, sat + 0.2, light + 0.25, alpha * 0.8 + g.glowIntensity * 0.3);
+  ctx.lineWidth = 0.6 + g.glowIntensity * 0.5;
+  ctx.stroke();
+  
+  // === VEINS ===
+  if (g.veinDensity > 0.1) {
+    const veinCount = Math.floor(3 + g.veinDensity * 15);
+    ctx.strokeStyle = hsl(hue + 0.1, sat * 0.7, light + 0.2, alpha * 0.4 * g.veinDensity);
+    ctx.lineWidth = 0.3;
+    
+    // Central vein
+    ctx.beginPath();
+    ctx.moveTo(4, 0);
+    const cvCurve = curve * 0.3;
+    ctx.quadraticCurveTo(len * 0.5, cvCurve, len * 0.92, cvCurve * 0.5);
+    ctx.stroke();
+    
+    // Side veins
+    for (let v = 1; v <= veinCount; v++) {
+      const vt = v / (veinCount + 1);
+      const vx = len * vt * 0.85;
+      const vWidth = wid * Math.sin(vt * Math.PI) * 0.7;
+      
+      ctx.beginPath();
+      ctx.moveTo(vx, 0);
+      ctx.quadraticCurveTo(vx + len * 0.06, vWidth * 0.4, vx + len * 0.1, vWidth * 0.75);
+      ctx.stroke();
+      
+      ctx.beginPath();
+      ctx.moveTo(vx, 0);
+      ctx.quadraticCurveTo(vx + len * 0.06, -vWidth * 0.4, vx + len * 0.1, -vWidth * 0.75);
+      ctx.stroke();
+    }
+    
+    // Fine cross-hatching
+    if (g.veinDensity > 0.4) {
+      ctx.strokeStyle = hsl(hue + 0.1, sat * 0.5, light + 0.15, alpha * 0.15);
+      ctx.lineWidth = 0.2;
+      const meshCount = Math.floor(g.veinDensity * 30);
+      for (let m = 0; m < meshCount; m++) {
+        const mt = m / meshCount;
+        const mx = len * mt * 0.95;
+        const mw = wid * Math.sin(mt * Math.PI) * 0.85;
+        ctx.beginPath();
+        ctx.moveTo(mx, -mw);
+        ctx.lineTo(mx, mw);
+        ctx.stroke();
+      }
+    }
+  }
+  
+  ctx.restore();
+}
+
+// Draw stamen
+function drawStamen(x, y, angle, length, g, idx) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(angle);
+  
+  const t = state.time * 0.001;
+  const seed = idx * 33;
+  const vel = Math.abs(state.velocity);
+  
+  const sway = Math.sin(t * 3 + seed) * 10 * (1 + vel);
+  const len = length * (0.8 + seeded(seed) * 0.4);
+  
+  // Filament
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(len * 0.5, sway, len, sway * 0.5);
+  
+  const hue = g.primaryHue + 0.1;
+  ctx.strokeStyle = hsl(hue, g.saturation * 0.6, 0.5, 0.5);
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  
+  // Anther glow
+  const ax = len;
+  const ay = sway * 0.5;
+  
+  const glowGrad = ctx.createRadialGradient(ax, ay, 0, ax, ay, 12 + g.glowIntensity * 8);
+  const centerHue = (g.primaryHue + 0.4) % 1; // Contrasting color
+  glowGrad.addColorStop(0, hsl(centerHue, 0.8, 0.6, 0.8));
+  glowGrad.addColorStop(0.5, hsl(centerHue, 0.6, 0.5, 0.3));
+  glowGrad.addColorStop(1, 'transparent');
+  
+  ctx.fillStyle = glowGrad;
+  ctx.beginPath();
+  ctx.arc(ax, ay, 12 + g.glowIntensity * 8, 0, Math.PI * 2);
+  ctx.fill();
+  
+  // Anther body
+  ctx.fillStyle = hsl(centerHue, 0.7, 0.55, 0.9);
+  ctx.beginPath();
+  ctx.ellipse(ax, ay, 5, 3, angle * 0.2, 0, Math.PI * 2);
+  ctx.fill();
+  
+  ctx.restore();
+}
+
+// Draw center
+function drawCenter(x, y, radius, g) {
+  const t = state.time * 0.001;
+  const pulse = 1 + Math.sin(t * 3) * 0.08;
+  
+  const centerHue = (g.primaryHue + 0.35) % 1;
+  
+  // Outer glow layers
+  for (let i = 4; i >= 0; i--) {
+    const r = radius * (1 + i * 0.6) * pulse;
+    const alpha = 0.12 - i * 0.02;
+    
+    const grad = ctx.createRadialGradient(x, y, 0, x, y, r);
+    grad.addColorStop(0, hsl(centerHue, 0.8, 0.6, alpha * (1 + g.glowIntensity)));
+    grad.addColorStop(0.5, hsl(centerHue - 0.05, 0.6, 0.4, alpha * 0.5));
+    grad.addColorStop(1, 'transparent');
+    
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  
+  // Concentric rings
+  const ringCount = 3 + Math.floor(g.veinDensity * 4);
+  for (let i = ringCount; i >= 0; i--) {
+    const r = radius * (0.2 + (i / ringCount) * 0.6) * pulse;
+    ctx.strokeStyle = hsl(centerHue, 0.7, 0.55, 0.3 + (1 - i / ringCount) * 0.3);
+    ctx.lineWidth = 0.5;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  
+  // Core
+  const coreGrad = ctx.createRadialGradient(x, y, 0, x, y, radius * 0.25 * pulse);
+  coreGrad.addColorStop(0, hsl(0, 0, 1, 0.9));
+  coreGrad.addColorStop(0.5, hsl(centerHue, 0.8, 0.6, 0.8));
+  coreGrad.addColorStop(1, hsl(centerHue, 0.6, 0.4, 0.4));
+  
+  ctx.fillStyle = coreGrad;
+  ctx.beginPath();
+  ctx.arc(x, y, radius * 0.2 * pulse, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+// Draw particle effects
+function drawParticles() {
+  const vel = Math.abs(state.velocity);
+  
+  // Spawn particles on movement
+  if (vel > 0.05 || Math.random() < 0.05) {
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 40 + Math.random() * 80;
+    state.particles.push({
+      x: CX + Math.cos(angle) * dist,
+      y: CY + Math.sin(angle) * dist,
+      vx: (Math.random() - 0.5) * 30 + state.velocity * 50,
+      vy: (Math.random() - 0.5) * 30,
+      life: 1.5 + Math.random() * 1.5,
+      maxLife: 2.5,
+      size: 0.5 + Math.random() * 2,
+      hue: genome.primaryHue + Math.random() * genome.hueVariation
+    });
+  }
+  
+  // Update and draw
+  state.particles = state.particles.filter(p => {
+    p.life -= 0.016;
+    if (p.life <= 0) return false;
+    
+    p.x += p.vx * 0.016;
+    p.y += p.vy * 0.016;
+    
+    // Gravity toward center
+    const dx = CX - p.x;
+    const dy = CY - p.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist > 5) {
+      p.vx += (dx / dist) * 20 * 0.016;
+      p.vy += (dy / dist) * 20 * 0.016;
+    }
+    
+    const alpha = (p.life / p.maxLife) * 0.6;
+    ctx.fillStyle = hsl(p.hue, genome.saturation * 0.8 + 0.2, 0.55, alpha);
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * (p.life / p.maxLife), 0, Math.PI * 2);
+    ctx.fill();
+    
+    return true;
+  });
+}
+
+// Main render
+function render() {
+  state.time = performance.now();
+  
+  // Value smoothing
+  const diff = state.targetValue - state.value;
+  const newAcc = diff * 12 - state.velocity * 4;
+  state.acceleration = newAcc;
+  state.velocity += state.acceleration * 0.016;
+  state.value += state.velocity * 0.016;
+  
+  // Clear with fade for trails
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+  ctx.fillRect(0, 0, W, H);
+  
+  // Background glow
+  const bgHue = genome.primaryHue;
+  const bgGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.5);
+  bgGrad.addColorStop(0, hsl(bgHue, 0.5, 0.12, 0.25 + Math.abs(state.velocity) * 0.15));
+  bgGrad.addColorStop(0.5, hsl(bgHue, 0.3, 0.06, 0.1));
+  bgGrad.addColorStop(1, 'transparent');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(0, 0, W, H);
+  
+  const g = genome;
+  
+  // === COMPUTE FLOWER PARAMETERS FROM GENOME ===
+  const layers = Math.floor(1 + g.petalLayers * 4);
+  const basePetalCount = Math.floor(3 + g.petalCount * 12);
+  const baseLength = 50 + g.petalLength * 100;
+  const baseWidth = 15 + g.petalWidth * 40;
+  const centerRadius = 10 + g.centerSize * 25;
+  const stamenCount = Math.floor(g.stamenDensity * 15);
+  
+  let totalElements = 0;
+  let totalVertices = 0;
+  
+  // === DRAW LAYERS (back to front) ===
+  for (let layer = layers - 1; layer >= 0; layer--) {
+    const layerT = layer / Math.max(1, layers - 1);
+    const petalCount = basePetalCount + Math.floor(layer * 2 * (1 - g.symmetry));
+    const layerLength = baseLength * (0.5 + layerT * 0.5);
+    const layerWidth = baseWidth * (0.6 + layerT * 0.4);
+    
+    // Layer rotation offset
+    const layerRotation = layer * g.layerOffset * (Math.PI / basePetalCount);
+    
+    // Spiral twist
+    const spiralOffset = layer * g.spiralTwist * 0.3;
+    
+    for (let p = 0; p < petalCount; p++) {
+      const baseAngle = (p / petalCount) * Math.PI * 2 - Math.PI / 2;
+      const angle = baseAngle + layerRotation + spiralOffset;
+      
+      drawPetal(CX, CY, angle, layerLength, layerWidth, g, layer, p, petalCount);
+      totalElements++;
+      totalVertices += 50; // Approximate
+    }
+  }
+  
+  // === STAMENS ===
+  if (stamenCount > 0) {
+    for (let s = 0; s < stamenCount; s++) {
+      const angle = (s / stamenCount) * Math.PI * 2 - Math.PI / 2;
+      const len = 25 + g.stamenDensity * 50;
+      drawStamen(CX, CY, angle, len, g, s);
+      totalElements++;
+      totalVertices += 10;
+    }
+  }
+  
+  // === CENTER ===
+  drawCenter(CX, CY, centerRadius, g);
+  totalElements++;
+  totalVertices += 30;
+  
+  // === PARTICLES ===
+  drawParticles();
+  totalElements += state.particles.length;
+  
+  state.elementCount = totalElements;
+  state.vertexCount = totalVertices;
+  
+  // Update UI
+  updateUI();
+  
+  requestAnimationFrame(render);
+}
+
+function updateUI() {
+  const vel = Math.abs(state.velocity);
+  
+  // Metrics
+  document.getElementById('mVelocity').textContent = vel.toFixed(2);
+  document.getElementById('mEntropy').textContent = metrics.entropy.toFixed(2);
+  document.getElementById('mVariance').textContent = metrics.variance.toFixed(2);
+  document.getElementById('mRhythm').textContent = metrics.rhythm.toFixed(2);
+  document.getElementById('mComplexity').textContent = metrics.complexity.toFixed(2);
+  document.getElementById('mResonance').textContent = metrics.resonance.toFixed(2);
+  
+  document.getElementById('fVelocity').style.width = Math.min(100, vel * 100) + '%';
+  document.getElementById('fEntropy').style.width = (metrics.entropy * 100) + '%';
+  document.getElementById('fVariance').style.width = (metrics.variance * 100) + '%';
+  document.getElementById('fRhythm').style.width = (metrics.rhythm * 100) + '%';
+  document.getElementById('fComplexity').style.width = (metrics.complexity * 100) + '%';
+  document.getElementById('fResonance').style.width = (metrics.resonance * 100) + '%';
+  
+  document.getElementById('genomeHash').textContent = state.hash;
+  document.getElementById('speciesCode').textContent = state.speciesCode;
+  
+  // Parameter grid
+  const genomeKeys = Object.keys(genome);
+  genomeKeys.forEach((key, i) => {
+    const cell = document.getElementById('paramCell' + i);
+    if (cell) {
+      const val = genome[key];
+      const hue = 160 + val * 60;
+      cell.style.background = hsl(hue / 360, 0.6, 0.3 + val * 0.3, 0.8);
+    }
+  });
+  
+  // Overlay bars
+  for (let i = 0; i < 6; i++) {
+    const morphVal = genome[genomeKeys[i]] || 0;
+    const structVal = genome[genomeKeys[i + 6]] || 0;
+    const aestheticVal = genome[genomeKeys[i + 12]] || 0;
+    
+    const morphBar = document.getElementById('morphBars' + i);
+    const structBar = document.getElementById('structBars' + i);
+    const aestheticBar = document.getElementById('aestheticBars' + i);
+    
+    if (morphBar) morphBar.style.width = (morphVal * 100) + '%';
+    if (structBar) structBar.style.width = (structVal * 100) + '%';
+    if (aestheticBar) aestheticBar.style.width = (aestheticVal * 100) + '%';
+  }
+  
+  // Status
+  document.getElementById('statusElements').textContent = state.elementCount;
+  document.getElementById('statusVertices').textContent = state.vertexCount;
+  
+  // Wave bars
+  const h = state.history;
+  waveBars.forEach((bar, i) => {
+    const idx = Math.floor((i / waveBars.length) * h.length);
+    const val = h[idx] !== undefined ? h[idx] : 0.5;
+    bar.style.height = (3 + val * 15) + 'px';
+    bar.style.background = hsl(0.45 + val * 0.15, 0.6, 0.5, 0.6);
+  });
+  
+  // PC bars
+  pcBars.forEach((bar, i) => {
+    const phase = (state.time * 0.002 + i * 0.04) % 1;
+    const h = 8 + Math.sin(phase * Math.PI * 2) * 25 + Math.abs(state.velocity) * 40;
+    bar.style.height = h + 'px';
+  });
+}
+
+// ========================================
+// PUBLIC API
+// ========================================
+
+window.updateFlowerFromSlider = function(value) {
+  let v = value;
+  if (value > 1) v = value / 100;
+  v = Math.max(0, Math.min(1, v));
+  
+  state.targetValue = v;
+  
+  // Record history
+  state.history.push(v);
+  state.velocityHistory.push(state.velocity);
+  state.accelerationHistory.push(state.acceleration);
+  
+  if (state.history.length > state.maxHistory) {
+    state.history.shift();
+    state.velocityHistory.shift();
+    state.accelerationHistory.shift();
+  }
+  
+  // Recompute genome
+  computeGenome();
+};
+
+window.updateVizFromSlider = window.updateFlowerFromSlider;
+
+// Initialize with seed history
+for (let i = 0; i < 20; i++) {
+  state.history.push(0.5 + (Math.random() - 0.5) * 0.1);
+}
+computeGenome();
+
+// Start
+render();
+</script>
+</body>
+</html>
